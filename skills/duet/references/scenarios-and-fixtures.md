@@ -169,14 +169,15 @@ chains:
 
 | Rule | Detail |
 | --- | --- |
-| top level | `features`, `chains`, `presentation`, `mocks`, `replayRunner`, `kotlinCore`; any other key is an error. An empty `features:` is valid |
+| top level | `features`, `chains`, `presentation`, `mocks`, `replayRunner`, `kotlinCore`, `kotlinReplayRunner`; any other key is an error. An empty `features:` is valid |
 | sides | `swift:`, `kotlin:`, or both (twins); `kotlin: pending` marks a Kotlin port not landed |
 | `scenario:` | required and must exist; it names the fixtures' one writer |
 | `fixtures:` | each exists as `parity/fixtures/<name>.fixture.json`; every fixture on disk is listed by a feature or a chain |
 | Swift naming | module `<X>Feature`, lower(X) = the feature name; subtree path `Subtrees/<Name>/<X>Feature/Sources/<X>Feature/` |
-| Kotlin naming | module directory `feature-<name>` or `subtrees/<name>/logic`; a `commonMain` path requires the second |
+| Kotlin naming | module directory, relative to the Gradle root (the nearest directory above the path with a `settings.gradle.kts`): `feature-<name>`, `subtrees/<name>/logic`, or `subtrees/<name>/core` in the apps layout ([apps-layout.md](apps-layout.md)); a `commonMain` path requires a `subtrees/` shape |
 | both sides | declaration parity by wire name; Swift under `Subtrees/<Name>/` exactly when Kotlin is under `subtrees/<name>/` |
 | `kotlinCore: jvm` | plain JVM modules (`src/main`, `src/test`); a multiplatform source set is an error |
+| `kotlinReplayRunner:` | the Gradle project of the Kotlin replay runner, such as `:tools:replay-runner`; absent, `:replay-runner`. `tools/duet protocol-run` builds its `installDist` at the Gradle root and runs the launcher |
 | `presentation:` | waivers: `kind`, `feature`, `platform` (`ios`/`android`), `manner`, `reason`, `since`; islands: `id`, `feature`, `boundary`, `reason`, `since` |
 | `mocks:` | `bundle:` (the swift-sourcery-templates tag) and `generators:` rows, each with `output`, `template`, `sources` or `package`, optional `args`; one `- item` per line. `tools/duet mocks` writes, `--check` validates |
 

@@ -21,6 +21,7 @@ skill for what they do not cover.
 | What the tree holds | Shape | Where feature logic goes |
 | --- | --- | --- |
 | `src-kmp/`, and manifest rows with `kotlin:` only | Kotlin Multiplatform flavor: one Kotlin core both apps consume | `src-kmp/subtrees/<feature>/logic/src/commonMain/` |
+| `apps/<app>/core` and `subtrees/<feature>/core` beside a root `settings.gradle.kts` | the Kotlin Multiplatform flavor in the apps layout: several apps share features, each with its own core, host and Xcode project | `subtrees/<feature>/core/src/commonMain/`; [apps-layout.md](references/apps-layout.md) has every part's path |
 | manifest rows with `swift:` only, packages depending on `Duet` | Swift flavor: a pure Swift core, Apple platforms only | `src-ios/Subtrees/<Name>/<Name>Feature/Sources/` |
 | rows with both `swift:` and `kotlin:`, `kotlinCore: jvm`, `src-android/` | twins: a Swift core for iPhone, a Kotlin core for Android | both; the row's `scenario:` names the side that records |
 | a checkout of `github.com/modaal-agent/duet` itself | the framework | read its `CONTRIBUTING.md`; this skill is for apps |
