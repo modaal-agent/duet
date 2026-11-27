@@ -5,19 +5,20 @@
 No API, behavior or byte-format change on either flavor: the repository gains
 an agent skill for apps built on Duet, its Claude Code plugin, its gate and
 its eval cases. Nothing here needs a tag to reach a user: Claude Code reads
-the plugin's own version, 1.1.0, from `main`, and `npx skills` reads the
+the plugin's own version, 1.2.0, from `main`, and `npx skills` reads the
 default branch. Trees pinned to `0.7.0` stay there.
 
 ### Added — the `duet` agent skill
 
 `skills/duet/SKILL.md` teaches a coding agent the three project shapes (the
-Kotlin Multiplatform flavor, the Swift flavor, twins), the rules every tree
+Kotlin Multiplatform flavor, the Swift flavor, twins) and the apps layout, a
+Kotlin Multiplatform tree with several apps that share features, the rules every tree
 holds, the feature loop and its commands, the family pins, duet-services, the
 Kotlin core on the iPhone, and the action for each diagnostic the `duet` CLI
-prints. Eight references under `skills/duet/references/` hold the detail:
+prints. Nine references under `skills/duet/references/` hold the detail:
 `model.md`, `scenarios-and-fixtures.md`, `composition-and-shells.md`,
-`kotlin-on-apple.md`, `cli.md`, `services.md`, `troubleshooting.md` and
-`worked-examples.md`. The skill names no version; it reads the tree's pins.
+`kotlin-on-apple.md`, `cli.md`, `services.md`, `troubleshooting.md`,
+`worked-examples.md` and `apps-layout.md`. The skill names no version; it reads the tree's pins.
 
 The skill runs the `duet` CLI through the tree's `tools/duet`, at the tree's
 `parity/duet-tools.ref`; in a tree without the wrapper, `references/cli.md`
@@ -41,7 +42,7 @@ whose one plugin, `duet-ios-android`, has its root at `skills/`, so an install
 copies the skill and nothing else. `skills/.claude-plugin/plugin.json` names
 the one skill, the listing icon and the listing's documentation, privacy
 policy, terms of service and support links, and sets the plugin's version,
-1.1.0. The version changes only with a change under `skills/` (CONTRIBUTING
+1.2.0. The version changes only with a change under `skills/` (CONTRIBUTING
 rule 11): a duet release that leaves the skill unchanged leaves the plugin's
 version, and an installed plugin updates when the version changes.
 
