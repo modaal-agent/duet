@@ -152,7 +152,7 @@ indents, and a comment starts at the first `#` anywhere on a line. `tools/duet l
 
 ```yaml
 replayRunner: src-ios/Libraries/Replay        # optional: the Swift package holding Sources/replay-runner
-kotlinCore: jvm                               # optional: jvm | multiplatform; absent means multiplatform
+kotlinCore: jvm                               # optional: jvm | multiplatform (absent), for subtrees/<name>/logic and feature-<name>
 features:
   splash:                                     # lower-case, one word
     swift: src-ios/Subtrees/Splash/SplashFeature/Sources/SplashFeature/SplashFeature.swift
@@ -173,10 +173,10 @@ chains:
 | sides | `swift:`, `kotlin:`, or both (twins); `kotlin: pending` marks a Kotlin port not landed |
 | `scenario:` | required and must exist; it names the fixtures' one writer |
 | `fixtures:` | each exists as `parity/fixtures/<name>.fixture.json`; every fixture on disk is listed by a feature or a chain |
-| Swift naming | module `<X>Feature`, lower(X) = the feature name; subtree path `Subtrees/<Name>/<X>Feature/Sources/<X>Feature/` |
-| Kotlin naming | module directory, relative to the Gradle root (the nearest directory above the path with a `settings.gradle.kts`): `feature-<name>`, `subtrees/<name>/logic`, or `subtrees/<name>/core` in the apps layout ([apps-layout.md](apps-layout.md)); a `commonMain` path requires a `subtrees/` shape |
-| both sides | declaration parity by wire name; Swift under `Subtrees/<Name>/` exactly when Kotlin is under `subtrees/<name>/` |
-| `kotlinCore: jvm` | plain JVM modules (`src/main`, `src/test`); a multiplatform source set is an error |
+| Swift naming | module `<X>Feature`, lower(X) = the feature name; subtree path `Subtrees/<Name>/<X>Feature/Sources/<X>Feature/`, or `subtrees/<name>/ios/<X>Feature/Sources/<X>Feature/` in the apps layout |
+| Kotlin naming | module directory, relative to the Gradle root (the nearest directory above the path with a `settings.gradle.kts`): `feature-<name>`, `subtrees/<name>/logic`, or in the apps layout `subtrees/<name>/core` and `subtrees/<name>/android/logic` ([apps-layout.md](apps-layout.md)); a `commonMain` path requires a `subtrees/` shape |
+| both sides | declaration parity by wire name; Swift under `Subtrees/<Name>/` exactly when Kotlin is under `subtrees/<name>/`; in the apps layout both halves are under one `subtrees/<name>/` |
+| Kotlin core | a module's place decides it: `subtrees/<name>/core` is multiplatform (sources in `src/commonMain`), `subtrees/<name>/android/logic` plain JVM (`src/main`, `src/test`), whatever `kotlinCore:` says. `kotlinCore:` decides `subtrees/<name>/logic` and `feature-<name>`: `jvm` plain JVM, `multiplatform` or absent multiplatform. A path outside its core's source sets is an error. A pin that predates this rule requires `kotlinCore: jvm` for an `android/logic` row and refuses it beside a `subtrees/<name>/core` row |
 | `kotlinReplayRunner:` | the Gradle project of the Kotlin replay runner, such as `:tools:replay-runner`; absent, `:replay-runner`. `tools/duet protocol-run` builds its `installDist` at the Gradle root and runs the launcher |
 | `presentation:` | waivers: `kind`, `feature`, `platform` (`ios`/`android`), `manner`, `reason`, `since`; islands: `id`, `feature`, `boundary`, `reason`, `since` |
 | `mocks:` | `bundle:` (the swift-sourcery-templates tag) and `generators:` rows, each with `output`, `template`, `sources` or `package`, optional `args`; one `- item` per line. `tools/duet mocks` writes, `--check` validates |
@@ -223,11 +223,12 @@ public let appReplayRegistry = ReplayRegistry([
 // Sources/replay-runner/main.swift: ReplayServer.serve(registry: appReplayRegistry)
 ```
 
-The Kotlin runner is a Gradle `application` module, `:replay-runner`. Give each feature module its own
-`base.archivesName` (`"splash-logic"`); two `logic-jvm.jar` files on one classpath fail `installDist`.
-`tools/duet protocol-run` builds the `replay-runner` product of the `replayRunner:` package, else the
-Kotlin `:replay-runner:installDist`. `--platform both` (twins) drives the Swift runner, then the Kotlin
-one, and fails if either fails; `--runner <path>` drives a prebuilt runner. A pass ends `protocol-run: PASS`.
+The Kotlin runner is a Gradle `application` module. Give each feature module its own `base.archivesName`
+(`"splash-logic"`); two `logic-jvm.jar` files on one classpath fail `installDist`. `tools/duet protocol-run`
+builds the `replayRunner:` package's `replay-runner` product and the Kotlin runner (`kotlinReplayRunner:`,
+else `:replay-runner`). `--platform both`, and no `--platform` when both are on disk, drives the Swift
+runner, then the Kotlin one, and fails if either fails; `--platform swift` or `kotlin` drives one, against
+its side's rows; `--runner <path>` drives a prebuilt runner. A pass ends `protocol-run: PASS`.
 
 ## Mutations
 

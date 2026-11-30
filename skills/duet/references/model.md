@@ -230,7 +230,7 @@ stale ones. The `@CanonicalSum` macro in duet-macros is the opt-in alternative (
 | feature logic | Kotlin `commonMain`, `src-kmp/subtrees/<f>/logic` | Swift package `src-ios/Subtrees/<Name>/<Name>Feature` | both: that Swift package, and a plain JVM module `src-android/subtrees/<f>/logic/src/main` |
 | iPhone app runs | the Kotlin core, through one Kotlin/Native XCFramework | the Swift core | the Swift core |
 | Android app runs | the Kotlin core | (no Android app) | the Kotlin core |
-| manifest row | `kotlin:` only | `swift:` only | `swift:` and `kotlin:`, top-level `kotlinCore: jvm` |
+| manifest row | `kotlin:` only | `swift:` only | `swift:` and `kotlin:`; top-level `kotlinCore: jvm` for a Kotlin module at `subtrees/<f>/logic` (an apps-layout module at `subtrees/<f>/android/logic` is JVM by its place) |
 | fixture writer | the Kotlin scenario | the Swift scenario | the scenario `scenario:` names; the other side's scenario calls `ScenarioRunner.verify` |
 | lanes | Kotlin (`:<module>:jvmTest`), plus the Apple boundary script | Swift (`swift test` per package) | both, plus `tools/duet protocol-run --platform both` |
 

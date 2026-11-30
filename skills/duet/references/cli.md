@@ -125,9 +125,12 @@ Flag rules that refuse a run:
 - `record` takes `--feature` or `--chain`, not both. With `--feature`, `--platform` must be the
   language of that feature's `scenario:` file (`.kt` Kotlin, `.swift` Swift); leave it out and the
   CLI records through that language.
-- An unscoped `record` refuses while a feature declares both a `swift:` path and a Kotlin
-  `scenario:`. Record such a tree per feature and per chain, or point that row's `scenario:` at the
-  Swift twin's scenario.
+- An unscoped `record` runs each row's writer: the Swift packages of the rows whose `scenario:` is
+  Swift, and one Gradle launch for the rows whose `scenario:` is Kotlin. Before writing any fixture
+  it refuses a twin row whose Kotlin scenario writes, in a Swift package that a Swift-scenario row
+  shares, and a chain recorded only from the Swift package of such a row; record those per feature
+  and per chain. A pin that predates per-row writers refuses while any feature declares both a
+  `swift:` path and a Kotlin `scenario:`.
 - `--swift-only` or `--kotlin-only` naming a lane the run has no path for is a meta-error.
 
 `record --check` exits 1 on behavioral drift (the replay protocol's fields) and 0 on metadata-only
@@ -214,8 +217,7 @@ Then add one step per entry of `not covered by verify`: each app's own tests and
 (`./gradlew :app:testDebugUnitTest :app:assembleDebug`, `xcodebuild build`) and any boundary script
 under `parity/scripts/`. Check each lane script of your own with `tools/duet assert-replayed` on its
 log. The per-feature and per-chain `record --check` lines check the same fixtures as an unscoped
-`record --check`, and they also run on a tree with a feature that declares a `swift:` path and a
-Kotlin `scenario:`, where an unscoped record refuses. `tools/duet mutate` takes a full suite run per row;
+`record --check`, and they also run where an unscoped `record` refuses (the flag rules above). `tools/duet mutate` takes a full suite run per row;
 Tutorial 6 runs it on a nightly schedule and writes its `|` table to `$GITHUB_STEP_SUMMARY`.
 
 The release binary runs on macOS on Apple silicon only; on another runner `tools/duet` builds the CLI
