@@ -21,8 +21,8 @@ directory. An MCP server launched outside the tree exits with this line: set its
 | --- | --- |
 | `tools/duet: no pin at <path> and no DUET_TOOLS_REF set.` | write a release tag into `parity/duet-tools.ref` |
 | `tools/duet: no downloadable release for pin <pin> (offline, unauthenticated,` | allow network access to `github.com` and `release-assets.githubusercontent.com`, or set `DUET_BIN`; the wrapper otherwise clones and builds from source, which takes minutes |
-| `tools/duet: CHECKSUM MISMATCH for duet-macos-arm64.zip at pin <pin> — refusing to run it.` | re-run to download again; the failed download stays in a temporary directory for inspection |
-| `tools/duet: released binary reports '<v>', the pin wants 'duet <pin>' — refusing.` | the asset at that tag reports another version; build the tag from source and set `DUET_BIN` ([cli.md](cli.md)) |
+| `tools/duet: CHECKSUM MISMATCH for duet-macos-arm64.zip at pin <pin> — refusing to run it.` | stop and tell the user; the failed download stays in a temporary directory for inspection |
+| `tools/duet: released binary reports '<v>', the pin wants 'duet <pin>' — refusing.` | the asset at that tag reports another version; tell the user, who can build the tag from source ([duet-tools' install instructions](https://github.com/modaal-agent/duet-tools/blob/main/README.md#install)) and set `DUET_BIN` |
 | `tools/duet version` prints a version other than the pin | `$DUET_BIN`, a `duet` on `PATH` or `$DUET_TOOLS_HOME` answered, and each outranks the pin: unset the variables or take `duet` off `PATH` |
 
 ## Manifest meta-checks
