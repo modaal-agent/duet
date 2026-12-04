@@ -5,7 +5,7 @@
 No API, behavior or byte-format change on either flavor: the repository gains
 an agent skill for apps built on Duet, its Claude Code plugin, its gate and
 its eval cases. Nothing here needs a tag to reach a user: Claude Code reads
-the plugin's own version, 1.4.0, from `main`, and `npx skills` reads the
+the plugin's own version, 1.5.0, from `main`, and `npx skills` reads the
 default branch. Trees pinned to `0.7.0` stay there.
 
 ### Added — the `duet` agent skill
@@ -22,18 +22,19 @@ prints. Nine references under `skills/duet/references/` hold the detail:
 `worked-examples.md` and `apps-layout.md`. The skill names no version; it reads the tree's pins.
 
 The skill runs the `duet` CLI through the tree's `tools/duet`, at the tree's
-`parity/duet-tools.ref`; in a tree without the wrapper, `references/cli.md`
-gives the commands that download the release binary of the pin, once the user
-agrees and into a directory outside the tree, and check it against its
-`.sha256`. It checks a tree's pins with `tools/duet pins` and
-`tools/duet pins --latest`, verbs of duet-tools 0.37.0 and newer; in a tree
-pinned below 0.37.0 it runs them once at a newer tag through
-`DUET_TOOLS_REF`. The skill ships no script: the plugin holds Markdown, JSON
-and its icon. It makes no lasting change outside the user's tree that the
+`parity/duet-tools.ref`; in a tree without the wrapper, the user installs the
+CLI at that pin from duet-tools' install instructions, which
+`references/cli.md` links, and the skill runs it by the path they give. It
+checks a tree's pins with `tools/duet pins` and `tools/duet pins --latest`,
+verbs of duet-tools 0.37.0 and newer; in a tree pinned below 0.37.0 it reads
+the pins from the tree's files and the tags with `git ls-remote`. The skill
+ships no script: the plugin holds Markdown, JSON and its icon. It downloads
+no code to run, and makes no lasting change outside the user's tree that the
 user did not start: it names the kotlin-ksp-mocks and swift-sourcery-templates
 skills to the user instead of installing them, shows the `duet mcp` settings
 entry instead of writing it, leaves `PATH` and the shell startup files alone,
-and clones the tutorials into a scratch directory.
+leaves copying a tutorial tree and running its checks to the user, and clones
+the tutorials only to read them, in a scratch directory.
 
 Install it in Claude Code with `/plugin marketplace add modaal-agent/duet`
 and `/plugin install duet-ios-android@modaal-duet`, in other agents with
@@ -48,13 +49,19 @@ whose one plugin, `duet-ios-android`, has its root at `skills/`, so an install
 copies the skill and nothing else. `skills/.claude-plugin/plugin.json` names
 the one skill, the listing icon and the listing's documentation, privacy
 policy, terms of service and support links, and sets the plugin's version,
-1.4.0. The version changes only with a change under `skills/` (CONTRIBUTING
+1.5.0. The version changes only with a change under `skills/` (CONTRIBUTING
 rule 11): a duet release that leaves the skill unchanged leaves the plugin's
 version, and an installed plugin updates when the version changes. The
 plugin directory refused 1.3.0: its skill told the agent to install two packs
 of skills with `npx skills add`, without asking the user. 1.4.0 names them to
 the user instead, asks before downloading the CLI, and shows the MCP entry
-rather than writing it (CONTRIBUTING rule 13).
+rather than writing it (CONTRIBUTING rule 13). 1.5.0 downloads no code to
+run, the category the directory's security scan refuses as "loads code or
+instructions from outside the plugin": the user installs the CLI from
+duet-tools' instructions, the skill reads the pins from the tree's files
+where 1.4.0 ran the wrapper at an unpinned newer tag through
+`DUET_TOOLS_REF`, and copying a tutorial tree or running its checks is the
+user's step.
 
 ### Added — the skill's gate
 
@@ -73,10 +80,12 @@ manifests and the eval cases:
 - that every file under `skills/` is Markdown, text, JSON, YAML or a PNG,
   JPEG, GIF, WebP or ICO image, starts with no `#!`, and is not a package
   manager configuration file (CONTRIBUTING rule 12);
-- that no file under `skills/` names a command that installs a pack of
-  skills, a plugin or a marketplace, registers an MCP server, or changes the
-  user's git configuration, hooks or shell startup files (CONTRIBUTING
-  rule 13).
+- that no file under `skills/` names a command that downloads code to run
+  (a raw source URL, a release-asset URL, `curl -o`, `wget`, a download piped
+  into an interpreter, a script applied from a URL, the wrapper run through
+  `DUET_TOOLS_REF`), installs a pack of skills, a plugin or a marketplace,
+  registers an MCP server, or changes the user's git configuration, hooks,
+  shell startup files or Gradle `init.d` (CONTRIBUTING rule 13).
 
 `--self-test` turns each check red on a seeded violation.
 `.github/workflows/skill.yml` runs both on a push to `main`, on pull

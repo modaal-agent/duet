@@ -38,39 +38,21 @@ neither blank nor a comment, and resolves the CLI in this order:
 
 Rungs 1–3 are not checked against the pin. When `tools/duet version` prints a version other than
 the pin, one of them is answering: unset `DUET_BIN` and `DUET_TOOLS_HOME`, or take `duet` off
-`PATH`. One-off overrides: `DUET_TOOLS_REF=<tag>` replaces the pin for one run,
-`DUET_NO_DOWNLOAD=1` skips rung 4, `DUET_NO_CLONE=1` disables rung 6. In a tree without the
-wrapper, download the release binary once the user agrees.
+`PATH`. One-off overrides: `DUET_TOOLS_REF=<tag>` replaces the pin for one run and downloads that
+release, so set it only when the user asks; `DUET_NO_DOWNLOAD=1` skips rung 4, `DUET_NO_CLONE=1`
+disables rung 6. On Linux, `tools/duet` falls through to rungs 5 and 6, which build from source.
 
 ### In a tree without `tools/duet`
 
-The binary stays on the user's disk after the session, so ask before downloading it, and name the
-directory it goes to, one outside the tree such as `$HOME/.cache/duet/<tag>/`. Download the binary
-of the tree's pin, or of the newest release when the tree has no `parity/duet-tools.ref`, in that
-directory:
+The agent has no pinned way to get the CLI here, so installing it is the user's step. Give them
+[duet-tools' install instructions](https://github.com/modaal-agent/duet-tools/blob/main/README.md#install): the release binary for macOS on Apple silicon,
+checked against its `.sha256`, or a build from source on another platform. Name the tag: the one in
+`parity/duet-tools.ref`, or the newest release (`git ls-remote --tags --refs` on duet-tools) when
+the tree has no pin. Do not download or build it yourself, and leave `PATH` and the user's shell
+startup files as they are.
 
-```sh
-git ls-remote --tags --refs https://github.com/modaal-agent/duet-tools.git   # the newest tag
-curl -fsSLO https://github.com/modaal-agent/duet-tools/releases/download/<tag>/duet-macos-arm64.zip
-curl -fsSLO https://github.com/modaal-agent/duet-tools/releases/download/<tag>/duet-macos-arm64.zip.sha256
-shasum -a 256 -c duet-macos-arm64.zip.sha256
-unzip duet-macos-arm64.zip
-```
-
-The archive holds one `duet` executable; `./duet version` prints `duet <tag>`. Run it by its path,
-or set `DUET_BIN` to it on the command line; leave `PATH` and the user's shell startup files as
-they are, since adding the directory to them is the user's choice. When `shasum -a 256 -c` does not print `OK`,
-delete both files and run nothing. The release ships a macOS Apple-silicon binary only; on another
-platform, build from source at the tag, in the same kind of directory and with the same consent
-(needs a Swift toolchain, takes minutes):
-
-```sh
-git clone --branch <tag> --depth 1 https://github.com/modaal-agent/duet-tools
-cd duet-tools && swift build -c release
-```
-
-The built binary is `.build/release/duet`. On Linux, `tools/duet` falls through to rungs 5 and 6,
-which build the same way.
+Once it is installed, `duet version` prints `duet <tag>`. Run it by the path the user gives, or as
+`duet` when it is on their `PATH`.
 
 ### Inside an agent sandbox
 
@@ -87,8 +69,8 @@ which build the same way.
 ## The pin
 
 `parity/duet-tools.ref` holds one tag. Pre-1.0 minors are breaking: a release can add a check, a
-refusal or a generated-file change. Move the pin deliberately, in a commit that carries the pin and
-the changes it requires and nothing else:
+refusal or a generated-file change. Move the pin when the user asks, in a commit that carries the pin
+and the changes it requires and nothing else:
 
 1. Read each `### Adopting` section of the
    [CHANGELOG](https://github.com/modaal-agent/duet-tools/blob/main/CHANGELOG.md) for every release

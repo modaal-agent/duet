@@ -13,15 +13,19 @@ before writing the same shape in an adopter's tree.
 | Swift flavor | [Swift Tutorial 1: Your First Feature](https://docs.modaal.dev/tutorials/duet-swift-01-first-feature) | `tutorial1-swift-start` | `tutorial1-swift-complete` |
 | twins: a Swift core and a Kotlin core | [Twins Tutorial 2: One Behavior, Two Cores](https://docs.modaal.dev/tutorials/duet-twins-02-two-cores) | `tutorial2-twins-start` | `tutorial2-twins-complete` |
 
-To start a new app by hand, copy `tutorial1-start` (Kotlin) or `tutorial1-swift-start` (Swift). Each holds
-an empty manifest (`features:`, `chains:`, `presentation:`), `parity/duet-tools.ref` and the `tools/duet`
-wrapper; the Kotlin tree adds a Gradle root under `src-kmp/` that declares the family's Maven host. Before
-the first feature, move the tree's pins to the newest releases, which the second command prints:
+To start a new app by hand, the user copies `tutorial1-start` (Kotlin) or `tutorial1-swift-start` (Swift)
+into their directory; the copy brings a wrapper and build scripts that run on their machine, so copying
+it is their step. Each holds an empty manifest (`features:`, `chains:`, `presentation:`),
+`parity/duet-tools.ref` and the `tools/duet` wrapper; the Kotlin tree adds a Gradle root under `src-kmp/`
+that declares the family's Maven host. Before the first feature, move the tree's pins to the newest
+releases:
 
 ```bash
-git ls-remote --tags --refs https://github.com/modaal-agent/duet-tools.git   # the newest duet-tools tag
-DUET_TOOLS_REF=<tag> tools/duet pins --latest
+tools/duet pins --latest   # the tree's pins, and each repository's newest release
 ```
+
+When the tree's pin predates `pins`, read the pins from the files and the tags with
+`git ls-remote --tags --refs` ([SKILL.md](../SKILL.md#pins)).
 
 [model.md](model.md) describes the three shapes and [cli.md](cli.md) the wrapper.
 
@@ -127,8 +131,9 @@ directory holds every page as Markdown beside the trees.
 
 ## Fetching one tree
 
-The clone is reading material, not part of the user's project: make it in a scratch directory
-outside their tree, such as one `mktemp -d` creates. The paths on this page are relative to it.
+The clone is for reading: open its files and diff its trees. Do not run its wrapper, scripts or
+builds; they fetch the `duet` CLI, Gradle and packages and run them. Make it in a scratch directory
+outside the user's tree, such as one `mktemp -d` creates. The paths on this page are relative to it.
 
 ```bash
 cd "$(mktemp -d)"
@@ -161,18 +166,7 @@ git diff --no-index --stat duet-tutorials/tutorial6-complete duet-tutorials/tuto
 - A fenced block on a page is a verbatim excerpt of that page's `-complete` tree; the repository's
   `scripts/check-snippets.py` holds them equal.
 
-Run a tree's own checks from inside the tree:
-
-```bash
-cd duet-tutorials/tutorial3-complete && tools/duet verify
-```
-
-Run every lane the repository's CI runs on a tree from the repository root; `--lane macos` skips the
-Android app lane:
-
-```bash
-cd duet-tutorials && scripts/run-tree.sh tutorial3-complete --lane macos
-```
-
-`scripts/run-tree.sh` needs macOS with Xcode, a JDK 25, and an Android SDK for the trees with an Android
-app; the `duet` CLI and Gradle are fetched at the tree's pins on first use.
+Running a tutorial tree's checks builds and runs what it fetches: the `duet` CLI through its
+`tools/duet`, Gradle through its wrapper. That is the user's step, in their own clone;
+[duet-tutorials' README](https://github.com/modaal-agent/duet-tutorials/blob/main/README.md#running-a-trees-checks)
+has the command and its prerequisites.

@@ -25,7 +25,7 @@ skill for what they do not cover.
 | manifest rows with `swift:` only, packages depending on `Duet` | Swift flavor: a pure Swift core, Apple platforms only | `src-ios/Subtrees/<Name>/<Name>Feature/Sources/` |
 | rows with both `swift:` and `kotlin:`, `kotlinCore: jvm`, `src-android/` | twins: a Swift core for iPhone, a Kotlin core for Android | both; the row's `scenario:` names the side that records |
 | a checkout of `github.com/modaal-agent/duet` itself | the framework | read its `CONTRIBUTING.md`; this skill is for apps |
-| no Duet yet | — | open `tutorial1-start` (Kotlin) or `tutorial1-swift-start` (Swift) from [duet-tutorials](https://github.com/modaal-agent/duet-tutorials), or follow the series by hand ([worked-examples.md](references/worked-examples.md)). Modaal (modaal.dev), the authoring service around the framework, scaffolds Duet projects |
+| no Duet yet | — | the user copies `tutorial1-start` (Kotlin) or `tutorial1-swift-start` (Swift) from [duet-tutorials](https://github.com/modaal-agent/duet-tutorials) into their directory, or follows the series by hand ([worked-examples.md](references/worked-examples.md)); the copy brings a wrapper and build scripts that run, so copying it is the user's step. Modaal (modaal.dev), the authoring service around the framework, scaffolds Duet projects |
 | a CombineRIBs app | migration | [duet-migration](https://github.com/modaal-agent/duet-migration) carries the coexistence shim and its port-or-delete recipe |
 
 Then run `tools/duet lanes` for the tree's lanes and what `verify` does not cover, and
@@ -72,12 +72,12 @@ flavors, chains, the manifest grammar and the replay runner.
 ## Running the CLI
 
 Run `tools/duet <verb>` when the tree has the wrapper: it resolves the CLI at the tree's pin,
-`parity/duet-tools.ref`. Without one, ask the user before downloading the release binary of that
-pin, which stays on their disk; check it against its `.sha256`
-([cli.md](references/cli.md#in-a-tree-without-toolsduet)) and run it by its path. The
-CLI is a macOS Apple-silicon binary; inside an agent sandbox its download needs network access to
-`github.com` and `release-assets.githubusercontent.com`. `tools/duet help` lists the verbs the
-tree's pin has. The ones a feature loop uses:
+`parity/duet-tools.ref`. Without one, do not download or build the CLI: the user installs it at
+that pin from duet-tools' install instructions
+([cli.md](references/cli.md#in-a-tree-without-toolsduet)), and you run it by the path they give.
+The CLI is a macOS Apple-silicon binary; inside an agent sandbox the wrapper's download needs
+network access to `github.com` and `release-assets.githubusercontent.com`. `tools/duet help` lists
+the verbs the tree's pin has. The ones a feature loop uses:
 
 | Verb | What it does |
 | --- | --- |
@@ -103,8 +103,10 @@ tools/duet pins            # the tree's pins, exit 1 on a disagreement
 tools/duet pins --latest   # plus the duet tag duet-services pins, and each repository's newest release
 ```
 
-When `tools/duet help` lists no `pins`, the tree's pin predates the verb: run it at the newest
-duet-tools tag for one run, `DUET_TOOLS_REF=<tag> tools/duet pins --latest`.
+When `tools/duet help` lists no `pins`, the tree's pin predates the verb: read the pins from
+`parity/duet-tools.ref`, the Swift `exact:` pins and the Gradle catalog, and each repository's
+tags with `git ls-remote --tags --refs`. Running the CLI at a tag the tree does not pin
+(`DUET_TOOLS_REF`) downloads that release, so leave that to the user.
 
 - duet-services pins duet `exact:`, so SwiftPM fails to resolve a tree that moves one and not the
   other. Move the Swift `exact:` pins and the Gradle catalog's `duet` and `duetServices` together.
