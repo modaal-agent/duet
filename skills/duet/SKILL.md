@@ -72,8 +72,9 @@ flavors, chains, the manifest grammar and the replay runner.
 ## Running the CLI
 
 Run `tools/duet <verb>` when the tree has the wrapper: it resolves the CLI at the tree's pin,
-`parity/duet-tools.ref`. Without one, install the release binary of that pin, checked against its
-`.sha256` ([cli.md](references/cli.md#in-a-tree-without-toolsduet)), and run it by its path. The
+`parity/duet-tools.ref`. Without one, ask the user before downloading the release binary of that
+pin, which stays on their disk; check it against its `.sha256`
+([cli.md](references/cli.md#in-a-tree-without-toolsduet)) and run it by its path. The
 CLI is a macOS Apple-silicon binary; inside an agent sandbox its download needs network access to
 `github.com` and `release-assets.githubusercontent.com`. `tools/duet help` lists the verbs the
 tree's pin has. The ones a feature loop uses:
@@ -140,10 +141,11 @@ five first when the iPhone side fails:
 ## Test doubles
 
 Generated doubles follow the family's mock dialect (`<fn>CallCount`, `<fn>Args`, `<fn>Handler`, …).
-Kotlin interfaces get them from the `kotlin-ksp-mocks` skill's processor, Swift protocols from
-`tools/duet mocks`, which runs the Sourcery templates the manifest's `mocks:` section names. Install
-those skills for their detail: `npx skills add modaal-agent/kotlin-ksp-mocks` and
-`npx skills add modaal-agent/swift-sourcery-templates`.
+Kotlin interfaces get them from the `kotlin-ksp-mocks` processor, Swift protocols from
+`tools/duet mocks`, which runs the Sourcery templates the manifest's `mocks:` section names. Each
+has its own agent skill, [kotlin-ksp-mocks](https://github.com/modaal-agent/kotlin-ksp-mocks) and
+[swift-sourcery-templates](https://github.com/modaal-agent/swift-sourcery-templates). Do not
+install them yourself: when their detail would help, name them to the user, who installs them.
 
 ## When it goes wrong
 

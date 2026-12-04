@@ -1,7 +1,9 @@
 # The agent skill's gate: skills/duet/, the plugin manifests and the eval cases
-# (scripts/check-skill.sh, checks C1–C15; C14 fails a change under skills/ that
+# (scripts/check-skill.sh, checks C1–C16; C14 fails a change under skills/ that
 # leaves the plugin's version where it was, C15 a file under skills/ of a type
-# the plugin directory refuses), and the checker's own self-test.
+# the plugin directory refuses, C16 a command under skills/ that installs a
+# skill pack, a plugin or a marketplace, or changes the user's settings), and
+# the checker's own self-test.
 # check-skill.sh clones duet-tools and duet-services and reads their newest tags. The weekly run fails within a week
 # of a release that renames or removes a verb, an MCP tool or a product the
 # skill names. A diagnostic the skill quotes that only an older duet-tools tag

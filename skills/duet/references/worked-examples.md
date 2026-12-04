@@ -127,7 +127,11 @@ directory holds every page as Markdown beside the trees.
 
 ## Fetching one tree
 
+The clone is reading material, not part of the user's project: make it in a scratch directory
+outside their tree, such as one `mktemp -d` creates. The paths on this page are relative to it.
+
 ```bash
+cd "$(mktemp -d)"
 git clone --depth 1 --filter=blob:none --sparse https://github.com/modaal-agent/duet-tutorials
 git -C duet-tutorials sparse-checkout set tutorial3-complete
 ```

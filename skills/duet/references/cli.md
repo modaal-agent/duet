@@ -40,12 +40,14 @@ Rungs 1–3 are not checked against the pin. When `tools/duet version` prints a 
 the pin, one of them is answering: unset `DUET_BIN` and `DUET_TOOLS_HOME`, or take `duet` off
 `PATH`. One-off overrides: `DUET_TOOLS_REF=<tag>` replaces the pin for one run,
 `DUET_NO_DOWNLOAD=1` skips rung 4, `DUET_NO_CLONE=1` disables rung 6. In a tree without the
-wrapper, install the release binary.
+wrapper, download the release binary once the user agrees.
 
 ### In a tree without `tools/duet`
 
-Install the binary of the tree's pin, or of the newest release when the tree has no
-`parity/duet-tools.ref`:
+The binary stays on the user's disk after the session, so ask before downloading it, and name the
+directory it goes to, one outside the tree such as `$HOME/.cache/duet/<tag>/`. Download the binary
+of the tree's pin, or of the newest release when the tree has no `parity/duet-tools.ref`, in that
+directory:
 
 ```sh
 git ls-remote --tags --refs https://github.com/modaal-agent/duet-tools.git   # the newest tag
@@ -55,11 +57,12 @@ shasum -a 256 -c duet-macos-arm64.zip.sha256
 unzip duet-macos-arm64.zip
 ```
 
-The archive holds one `duet` executable; `./duet version` prints `duet <tag>`. Unzip it outside the
-tree, in a cache directory such as `$HOME/.cache/duet/<tag>/`, and run it by its path, put that
-directory on `PATH`, or point `DUET_BIN` at it. When `shasum -a 256 -c` does not print `OK`, delete
-both files and run nothing. The release ships a macOS Apple-silicon binary only; on another
-platform, build from source at the tag (needs a Swift toolchain, takes minutes):
+The archive holds one `duet` executable; `./duet version` prints `duet <tag>`. Run it by its path,
+or set `DUET_BIN` to it on the command line; leave `PATH` and the user's shell startup files as
+they are, since adding the directory to them is the user's choice. When `shasum -a 256 -c` does not print `OK`,
+delete both files and run nothing. The release ships a macOS Apple-silicon binary only; on another
+platform, build from source at the tag, in the same kind of directory and with the same consent
+(needs a Swift toolchain, takes minutes):
 
 ```sh
 git clone --branch <tag> --depth 1 https://github.com/modaal-agent/duet-tools
@@ -168,7 +171,8 @@ steps of your own.
 ## The MCP server
 
 `duet mcp` serves nine tools over stdio. Launch it with its working directory inside the tree; the
-root is discovered at launch, and outside a tree it exits 2. One `mcpServers` entry:
+root is discovered at launch, and outside a tree it exits 2. Registering it is the user's step:
+show them this `mcpServers` entry rather than writing it into their settings.
 
 ```json
 { "mcpServers": { "duet": { "command": "duet", "args": ["mcp"] } } }
