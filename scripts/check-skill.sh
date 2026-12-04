@@ -42,6 +42,11 @@
 #       extension; no file starts with #!; every text file is UTF-8 with no NUL byte; no file is a
 #       package manager configuration file. The plugin directory refuses each of these from an
 #       organization it has not verified
+#   C16 no text file under the plugin's root names a command that makes a lasting change outside
+#       the user's tree: installing a pack of skills, a plugin or a marketplace, registering an MCP
+#       server, changing the global git configuration or hooks, editing a shell startup file. The
+#       plugin directory refuses a plugin that makes one without the user starting it; the skill
+#       names the step to the user instead (CONTRIBUTING rule 13)
 #
 # Exit status: 0 when every check passes, 1 when one fails, 2 on a usage or setup error.
 # Needs bash, git and python3.
@@ -104,6 +109,19 @@ PACKAGE_MANAGER_FILES = {
     "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "libs.versions.toml", "pom.xml",
     "Cargo.toml", "Cargo.lock", "go.mod", "go.sum", "composer.json", "composer.lock",
 }
+
+# C16: commands that make a lasting change outside the user's tree, each with what it changes. A
+# pattern matches a command's shape (`npx skills …`, `skills add <owner>/<repo>`), not the words
+# alone, so prose such as "the two skills add detail" passes.
+LASTING_CHANGES = [
+    (re.compile(r"\b(?:npx|bunx|pnpm\s+dlx|yarn\s+dlx)\s+(?:-\S+\s+)*skills(?:@\S*)?(?=\s|`|$)"
+                r"|\bskills\s+add\s+[\w.-]+/[\w.-]+"), "installs a pack of skills"),
+    (re.compile(r"(?:/|\bclaude\s+)plugin\s+(?:install|marketplace\s+add)\b"), "installs a plugin or a marketplace"),
+    (re.compile(r"\bclaude\s+mcp\s+add\b"), "registers an MCP server in the user's settings"),
+    (re.compile(r"\bgit\s+config\s+--global\b|\bcore\.hooksPath\b"), "changes the user's git configuration or hooks"),
+    (re.compile(r"(?:~|\$HOME|\$\{HOME\})/\.(?:zshrc|zprofile|zshenv|bashrc|bash_profile|profile)\b"),
+     "edits a shell startup file"),
+]
 
 # C11: a table whose first header cell is one of these quotes CLI output in its first column.
 DIAGNOSTIC_HEADERS = {"output", "diagnostic", "finding", "text"}
@@ -369,7 +387,7 @@ def diagnostic_fragments(span):
 # ── the checks ──────────────────────────────────────────────────────
 
 class Report:
-    ORDER = [f"C{i}" for i in range(1, 16)]
+    ORDER = [f"C{i}" for i in range(1, 17)]
     TITLES = {
         "C1": "frontmatter parses", "C2": "name matches the directory",
         "C3": "standard frontmatter keys", "C4": "description length",
@@ -378,7 +396,7 @@ class Report:
         "C9": "no version literals", "C10": "duet verbs and MCP tools exist",
         "C11": "quoted diagnostics exist", "C12": "duet-services names exist",
         "C13": "fenced commands are allowed", "C14": "manifests and eval cases",
-        "C15": "plugin file types",
+        "C15": "plugin file types", "C16": "no lasting change the user did not start",
     }
 
     def __init__(self):
@@ -656,6 +674,9 @@ def check_tree(root, duet_dir, tools, services, report):
     # C15
     check_plugin_files(root, plugin_root or os.path.join(root, "skills"), report)
 
+    # C16
+    check_lasting_changes(root, plugin_root or os.path.join(root, "skills"), report)
+
 
 def plugin_files(root, plugin_root):
     """The files under the plugin's root that a push publishes: in a git checkout, the tracked files
@@ -700,6 +721,27 @@ def check_plugin_files(root, plugin_root, report):
         else:
             report.fail("C15", f"{rel}: not Markdown, text, JSON, YAML or a PNG, JPEG, GIF, WebP or ICO image; "
                                "move it out of the plugin")
+
+
+def check_lasting_changes(root, plugin_root, report):
+    """C16: no text file in the plugin, prose, inline code or fenced block, names a command that
+    installs a pack of skills, a plugin or a marketplace, registers an MCP server, or changes the
+    user's git configuration, hooks or shell startup files. The step is the user's to start."""
+    for rel in plugin_files(root, plugin_root):
+        name_ = os.path.basename(rel)
+        stem, extension = os.path.splitext(name_)
+        if not (extension.lower() in TEXT_EXTENSIONS or stem in TEXT_NAMES or name_ in TEXT_NAMES):
+            continue
+        try:
+            text = read(os.path.join(root, rel))
+        except UnicodeDecodeError:
+            continue  # C15 reports it
+        for number, line in enumerate(text.splitlines(), 1):
+            for pattern, what in LASTING_CHANGES:
+                match = pattern.search(line)
+                if match:
+                    report.fail("C16", f"{rel}:{number}: `{match.group(0).strip()}` {what}; "
+                                       "name the step to the user instead of running it")
 
 
 def check_manifests(root, skill, report):
@@ -944,6 +986,10 @@ SEEDS = {
     "C15 type": lambda r: write_tree(r, {"skills/duet/scripts/print.init.gradle.kts": "println()\n"}),
     "C15 package": lambda r: write_tree(r, {"skills/package.json": "{}\n"}),
     "C15 image": lambda r: write_tree(r, {"skills/duet/diagram.png": "not an image\n"}),
+    "C16": lambda r: append(f"{r}/skills/duet/SKILL.md", "\nInstall it for its detail: `npx skills add someone/something`.\n"),
+    "C16 plugin": lambda r: append(f"{r}/skills/duet/references/model.md", "\nRun `/plugin marketplace add someone/market`.\n"),
+    "C16 mcp": lambda r: append(f"{r}/skills/duet/SKILL.md", "\n```bash\nclaude mcp add duet -- duet mcp\n```\n"),
+    "C16 shell": lambda r: append(f"{r}/skills/duet/SKILL.md", "\n```bash\necho 'export PATH=\"$PATH:/opt/duet\"' >> ~/.zshrc\n```\n"),
 }
 
 

@@ -23,7 +23,7 @@ A release tag additionally runs `publish.yml`: the Kotlin artifacts are built wi
 
 ## Agent skill
 
-[`skills/duet/`](skills/duet/SKILL.md) is an agent skill for working in a Duet tree: the three shapes (KMP flavor, Swift flavor, twins), the feature loop and its commands, composition, the Kotlin core on the iPhone, duet-services, the `duet` CLI, and the action for each diagnostic. It runs the CLI at the tree's pin, through the tree's `tools/duet` or the release binary of that pin, checks the tree's pins with `tools/duet pins`, and names no version: it reads the tree's pins.
+[`skills/duet/`](skills/duet/SKILL.md) is an agent skill for working in a Duet tree: the three shapes (KMP flavor, Swift flavor, twins), the feature loop and its commands, composition, the Kotlin core on the iPhone, duet-services, the `duet` CLI, and the action for each diagnostic. It runs the CLI at the tree's pin, through the tree's `tools/duet` or the release binary of that pin, which it downloads only once the user agrees, checks the tree's pins with `tools/duet pins`, and names no version: it reads the tree's pins. It installs no other skill or plugin and changes none of the user's settings: it names those steps to the user.
 
 | Agent | Install |
 | --- | --- |
@@ -146,7 +146,7 @@ The [Duet tutorials](https://docs.modaal.dev/tutorials/duet) build one app, Foye
 
 ## Skill versions and checks
 
-The [agent skill](#agent-skill)'s Claude Code plugin has its root at `skills/` and holds Markdown, JSON and its icon only. Its version, in `skills/.claude-plugin/plugin.json`, is its own semver and changes only when a file under `skills/` changes (CONTRIBUTING, rule 11). `scripts/check-skill.sh` checks the skill against this repository and against the newest duet-tools and duet-services tags; the `skill` workflow runs it on every push to `main`, every pull request and weekly.
+The [agent skill](#agent-skill)'s Claude Code plugin has its root at `skills/` and holds Markdown, JSON and its icon only. Its version, in `skills/.claude-plugin/plugin.json`, is its own semver and changes only when a file under `skills/` changes (CONTRIBUTING, rule 11). `scripts/check-skill.sh` checks the skill against this repository and against the newest duet-tools and duet-services tags, and fails on a command under `skills/` that installs another skill, plugin or marketplace or changes the user's settings (CONTRIBUTING, rule 13); the `skill` workflow runs it on every push to `main`, every pull request and weekly.
 
 ## Repository layout
 
