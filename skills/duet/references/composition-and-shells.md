@@ -186,9 +186,9 @@ its level adopts the worker last (`tutorial5-complete`'s `OnboardingProgressWork
 Test workers behaviorally with `WorkerTester`; workers have no recordings.
 
 - Swift (`DuetTesting`): `WorkerTester(worker)`, `start()`, drive fakes, `await finish()`, which
-  cancels, yields until `run()` returns and fails the test otherwise; synchronous suites poll
-  `isFinished` after `cancel()`. Kotlin (`kernel-test`): `start(backgroundScope)`, `runCurrent()`,
-  `finish()`.
+  cancels, waits until `run()` returns, and fails the test if it has not returned within five
+  seconds; synchronous suites poll `isFinished` after `cancel()`. Kotlin (`kernel-test`):
+  `start(backgroundScope)`, `runCurrent()`, `finish()`.
 - Extract the stream-value-to-action transform as a pure function in the logic module
   (`authSnapshot(session)`) and unit-test it once.
 - Assert `host.liveWorkerCount`: `2` while the tutorial's root is up, zero shortly after teardown.

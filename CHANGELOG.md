@@ -1,12 +1,49 @@
 # Changelog
 
-## [Unreleased]
+## [0.7.1] — 2026-12-05
 
-No API, behavior or byte-format change on either flavor: the repository gains
-an agent skill for apps built on Duet, its Claude Code plugin, its gate and
-its eval cases. Nothing here needs a tag to reach a user: Claude Code reads
-the plugin's own version, 1.5.0, from `main`, and `npx skills` reads the
-default branch. Trees pinned to `0.7.0` stay there.
+`WorkerTester.finish()` in the Swift flavor's `DuetTesting` waits until the
+worker's `run()` returns, bounded by time. In 0.7.0 it counted 10,000 yields
+of the test's own task, and on Xcode 27.2 that count ran out before some
+workers settled. No API is removed. `Duet`, `DuetShells` and `DuetReplay` are
+unchanged, and so is every Kotlin artifact: a Kotlin consumer pinned to
+`0.7.0` can stay there.
+
+The tag also carries the agent skill, its Claude Code plugin, its gate and
+its eval cases, below. They reach users without a tag: Claude Code reads the
+plugin's own version, 1.5.1, from `main`, and `npx skills` reads the default
+branch.
+
+### Changed — `WorkerTester.finish()` waits for `run()`, bounded by time
+
+`cancelAndSettle()` and `finish()` cancel the worker's task, then suspend
+until `run()` returns or the timeout passes on a `KernelClock`, whichever
+comes first. The default is five seconds on `LiveClock`:
+
+```swift
+await tester.finish()                                  // fails after 5 s
+await tester.finish(timeoutNanoseconds: 1_000_000_000) // a 1 s bound
+await tester.finish(clock: testClock)                  // reach the bound with testClock.advance
+```
+
+A worker that settles returns as soon as `run()` does, so the bound decides
+only when a worker that never returns fails the test. Such a worker fails at
+the bound; it does not hang the test.
+
+A count of the test's yields bounded no time. `start()` runs the worker on the
+global executor, and its teardown hops to actors and to the main actor, so its
+turns do not follow the test task's yields. On Xcode 27.2, with the iOS 27.2
+simulator in a 4-core VM, `finish()` failed in 3 of 4 runs of two adopter
+apps' suites, each time in a different test, for workers that park on
+`untilCancelled()` and return once cancelled.
+
+`cancelAndSettle(maxYields:)` and `finish(maxYields:)` remain, deprecated,
+with the 0.7.0 behavior. A call that passes no `maxYields` gets the time
+bound.
+
+The Kotlin twin keeps its yield loop: under `runTest`,
+`start(backgroundScope)` runs the worker's coroutine on the test scheduler,
+so each yield gives it a turn.
 
 ### Added — the `duet` agent skill
 
@@ -49,7 +86,7 @@ whose one plugin, `duet-ios-android`, has its root at `skills/`, so an install
 copies the skill and nothing else. `skills/.claude-plugin/plugin.json` names
 the one skill, the listing icon and the listing's documentation, privacy
 policy, terms of service and support links, and sets the plugin's version,
-1.5.0. The version changes only with a change under `skills/` (CONTRIBUTING
+1.5.1. The version changes only with a change under `skills/` (CONTRIBUTING
 rule 11): a duet release that leaves the skill unchanged leaves the plugin's
 version, and an installed plugin updates when the version changes. The
 plugin directory refused 1.3.0: its skill told the agent to install two packs
@@ -61,7 +98,8 @@ instructions from outside the plugin": the user installs the CLI from
 duet-tools' instructions, the skill reads the pins from the tree's files
 where 1.4.0 ran the wrapper at an unpinned newer tag through
 `DUET_TOOLS_REF`, and copying a tutorial tree or running its checks is the
-user's step.
+user's step. 1.5.1 says that `WorkerTester`'s `finish()` waits until `run()`
+returns, where 1.5.0 said it yields.
 
 ### Added — the skill's gate
 

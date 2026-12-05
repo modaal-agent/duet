@@ -14,8 +14,8 @@ are the per-pair symbol waivers declared, with reasons, in
 | kernel | 3 | 13 | 4 | 218 | 15 | 753 | 4 |
 | replay | 3 | 2 | 4 | 447 | 4 | 284 | 7 |
 | shells | 7 | 5 | 10 | 790 | 9 | 635 | 6 |
-| testing | 10 | 5 | 13 | 2445 | 12 | 2335 | 24 |
-| **total** | 23 | 25 | 31 | 3900 | 40 | 4007 | 41 |
+| testing | 10 | 5 | 13 | 2575 | 12 | 2340 | 24 |
+| **total** | 23 | 25 | 31 | 4030 | 40 | 4012 | 41 |
 
 ## Open deltas
 
