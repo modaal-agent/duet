@@ -8,7 +8,7 @@ One score, two performers.
 
 Duet is open source under the MIT license, and the Duet repository family builds and gates an app with no other dependency ([the open boundary](#what-ships-here-the-open-boundary)). [Modaal.dev](https://modaal.dev) supports these repositories and also makes code and design authoring tools for Duet apps: the tools give an agent the project's context and the commands to build, check and run the app, and let a person design the screens and edit the code beside the agent.
 
-> **Status: pre-release, current line 0.7.0.** Both flavors, the contracts and the toolchain have landed. The Swift packages resolve by URL at a tag; the Kotlin artifacts resolve from the family's static Maven repository (`https://modaal-agent.github.io/maven` — the repository block is in `kotlin/README.md`). Pre-1.0 minors are breaking by family convention, so pin exactly. [CHANGELOG.md](CHANGELOG.md) states what each release carries and which flavor it touches — several releases are Swift-only in effect, and say so.
+> **Status: pre-release, current line 0.7.1.** Both flavors, the contracts and the toolchain have landed. The Swift packages resolve by URL at a tag; the Kotlin artifacts resolve from the family's static Maven repository (`https://modaal-agent.github.io/maven` — the repository block is in `kotlin/README.md`). Pre-1.0 minors are breaking by family convention, so pin exactly. [CHANGELOG.md](CHANGELOG.md) states what each release carries and which flavor it touches — several releases are Swift-only in effect, and say so.
 
 The CI matrix (each job writes its toolchain and verdict to the run's job summary):
 
