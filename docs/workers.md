@@ -135,5 +135,9 @@ await tester.finish()               // cancels, settles, and FAILS on a leak
 The harness's guarantee: **a worker whose `run()` has not returned after
 cancellation fails the test at `finish()`** — the leak class that
 stop-by-convention cannot catch. Synchronous spec DSLs use `cancel()` +
-eventually-`isFinished`; async tests use `finish()`, which is wall-clock-free
-(settling is a bounded yield loop, not a timeout).
+eventually-`isFinished`; async tests use `finish()`, which waits until `run()`
+returns. On Swift, a worker that has not returned within five seconds fails
+the test: pass `timeoutNanoseconds:` to change the bound, and a `TestClock` as
+`clock:` to reach it in virtual time. A worker that settles never waits on the
+clock. On Kotlin, the worker's coroutine runs on the `runTest` scheduler, and
+settling is a bounded yield loop.

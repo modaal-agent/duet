@@ -22,8 +22,13 @@ import kotlinx.coroutines.yield
  * not returned after cancellation fails the test at [finish].
  *
  * Thinness note (vs the Swift twin): under `runTest` the launch/cancel/settle
- * mechanics ride the virtual scheduler — no lock, no global-executor caveats;
- * settling is a bounded yield loop, wall-clock-free by construction.
+ * mechanics ride the virtual scheduler — no lock, no global-executor caveats.
+ * Settling is a bounded yield loop, wall-clock-free by construction: [start]
+ * on the test's scope runs the worker's coroutine on the test scheduler, so
+ * each yield gives it a turn. The Swift twin waits for `run()` to return,
+ * bounded by time on a `KernelClock`, because its worker runs on the global
+ * executor and the main actor, where no count of the test's yields bounds the
+ * worker's turns.
  * Swift-flavor mirror: DuetTesting/WorkerTester.swift.
  */
 class WorkerTester<W : Working>(val worker: W) {
